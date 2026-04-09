@@ -1,0 +1,85 @@
+services:
+  # Ollama - Local LLM Engine
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - n8n_ollama_net
+    # GPU support (NVIDIA) - uncomment if GPU available
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  # Model Initializer - pulls llama models on startup
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: ollama_init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - n8n_ollama_net
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: >
+      /bin/sh -c "
+        echo '=== Pulling Llama models ===' &&
+        ollama pull llama3.2 &&
+        echo '✓ llama3.2 pulled' &&
+        ollama pull llama3.2:1b &&
+        echo '✓ llama3.2:1b pulled' &&
+        ollama list &&
+        echo '=== All models ready ==='
+      "
+    restart: "no"
+
+  # n8n - Workflow Automation
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n_ollama_app
+    restart: unless-stopped
+    ports:
+      - "5679:5678"
+    environment:
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5679/
+      - GENERIC_TIMEZONE=Asia/Seoul
+      - N8N_BASIC_AUTH_ACTIVE=false
+      - OLLAMA_HOST=http://ollama:11434
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      ollama:
+        condition: service_healthy
+    networks:
+      - n8n_ollama_net
+
+volumes:
+  ollama_data:
+    name: ollama_models_data
+  n8n_data:
+    name: n8n_ollama_data
+
+networks:
+  n8n_ollama_net:
+    name: n8n_ollama_network
+    driver: bridge
