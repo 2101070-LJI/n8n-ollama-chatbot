@@ -1,0 +1,6 @@
+GitHub: https://github.com/spickingerqc-web/local-chatbot
+
+프로젝트 설명:
+Docker 기반 로컬 AI 챗봇 프로젝트.
+n8n 워크플로우 자동화 플랫폼과 Ollama 로컬 LLM(LLaMA 3.2)을 결합하여
+인터넷 연결 없이 로컬에서 AI 챗봇을 실행할 수 있습니다.

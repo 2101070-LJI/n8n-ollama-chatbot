@@ -1,0 +1,83 @@
+{
+  "name": "Ollama Local Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000001",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300],
+      "webhookId": "chatbot-webhook-001"
+    },
+    {
+      "parameters": {
+        "model": "={{ $json.model || 'llama3.2' }}",
+        "options": {
+          "temperature": 0.7,
+          "numPredict": 1024
+        }
+      },
+      "id": "a1b2c3d4-0002-0002-0002-000000000002",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [460, 480],
+      "credentials": {
+        "ollamaApi": {
+          "id": "ollama-cred-001",
+          "name": "Ollama Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "당신은 친절하고 유능한 AI 어시스턴트입니다. 사용자의 질문에 정확하고 도움이 되는 답변을 한국어로 제공해주세요. 필요에 따라 영어로도 답변할 수 있습니다."
+        }
+      },
+      "id": "a1b2c3d4-0003-0003-0003-000000000003",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "local-chatbot-instance"
+  },
+  "id": "local-chatbot-workflow-001",
+  "tags": ["chatbot", "ollama", "local-ai"]
+}
